@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация | Колл-центр</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #121826;
+            --panel-dark: #1a2332;
+            --dark-hover: #243048;
+            --accent: #4a76ee;
+            --text: #e6e9f0;
+            --text-muted: #a0a7b8;
+            --border-color: #2a3441;
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--panel-dark);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .form-control-wrapper {
+            position: relative;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 45px; /* Увеличили padding для иконки */
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--dark-hover);
+            color: var(--text);
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            background-color: var(--panel-dark);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--accent);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 15px;
+        }
+
+        .btn-login:hover {
+            background-color: var(--accent);
+            filter: brightness(1.1);
+        }
+
+        .error-message {
+            color: var(--danger);
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="logo">
+            <i class="fas fa-headset"></i>
+            <span>Call Center Portal</span>
+        </div>
+        <h2>Вход в АРМ</h2>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            
+            <div class="form-group">
+                <div class="form-control-wrapper">
+                    <i class="input-icon fas fa-user"></i>
+                    <input type="text" id="login" class="form-control" placeholder="Логин или Email" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-control-wrapper">
+                    <i class="input-icon fas fa-lock"></i>
+                    <input type="password" id="password" class="form-control" placeholder="Пароль" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-login">
+                <i class="fas fa-sign-in-alt"></i> Войти
+            </button>
+            
+            <div class="error-message" id="errorMessage">Неверный логин или пароль.</div>
+        </form>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault(); // Предотвращаем перезагрузку страницы
+            
+            // Получаем введенные данные и удаляем лишние пробелы
+            const loginInput = document.getElementById('login').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+            const errorElement = document.getElementById('errorMessage');
+            
+            // Скрываем ошибку перед новой проверкой
+            errorElement.style.display = 'none';
+
+            // --- ЛОГИКА ПРОВЕРКИ ---
+            
+            // 1. Вход для АДМИНИСТРАТОРА
+            // Логин: admin, Пароль: admin
+            if (loginInput === 'admin' && passwordInput === 'admin') {
+                // Сохраняем "сессию" (опционально, для красоты)
+                localStorage.setItem('userRole', 'admin');
+                localStorage.setItem('userName', 'Администратор');
+                
+                // Перенаправление
+                window.location.href = 'admin.html'; 
+            } 
+            // 2. Вход для ОПЕРАТОРА
+            // Логин: operator, Пароль: operator
+            else if (loginInput === 'operator' && passwordInput === 'operator') {
+                // Сохраняем "сессию"
+                localStorage.setItem('userRole', 'operator');
+                localStorage.setItem('userName', 'Оператор КЦ');
+                
+                // Перенаправление (исправлено имя файла с oper1.html на oper.html)
+                window.location.href = 'oper.html'; 
+            } 
+            // 3. Ошибка авторизации
+            else {
+                errorElement.textContent = 'Неверный логин или пароль';
+                errorElement.style.display = 'block';
+                
+                // Анимация тряски поля (опционально)
+                const container = document.querySelector('.login-container');
+                container.style.animation = 'shake 0.5s';
+                setTimeout(() => container.style.animation = '', 500);
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</body>
+</html>

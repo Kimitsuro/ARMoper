@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерфейс оператора колл-центра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dark-bg: #121826;
+            --dark-panel: #1a2332;
+            --dark-hover: #243048;
+            --accent: #4a76ee;
+            --accent-hover: #5d85f5;
+            --text: #e6e9f0;
+            --text-secondary: #a0a7b8;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --border-radius: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: grid;
+            grid-template-rows: 10vh 10vh 1fr;
+            grid-template-columns: 10vw 1fr;
+            height: 100vh;
+            gap: 1px;
+            background-color: #2a3441;
+        }
+
+        .kpi-panel {
+            grid-column: 2 / -1;
+            background-color: var(--dark-panel);
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a3441;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-panel {
+            grid-column: 2 / -1;
+            background-color: var(--dark-panel);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            border-bottom: 1px solid #2a3441;
+        }
+
+        .control-panel {
+            grid-row: 1 / -1;
+            background-color: var(--dark-panel);
+            padding: 20px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .content-area {
+            background-color: var(--dark-bg);
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* KPI Panel Styles */
+        .kpi-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .status-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-btn {
+            background-color: var(--dark-hover);
+            color: var(--text);
+            padding: 8px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 180px;
+            justify-content: space-between;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: var(--dark-panel);
+            min-width: 180px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .dropdown-content a {
+            color: var(--text);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--dark-hover);
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .mode-toggle {
+            display: flex;
+            background-color: var(--dark-hover);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .mode-btn {
+            padding: 8px 15px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-btn.active {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        /* Navigation Panel Styles */
+        .tabs {
+            display: flex;
+            height: 100%;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            background-color: var(--dark-panel);
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            height: 100%;
+        }
+
+        .tab:hover {
+            background-color: var(--dark-hover);
+            color: var(--text);
+        }
+
+        .tab.active {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        /* Control Panel Styles */
+        .call-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .call-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .call-btn.primary {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .call-btn.secondary {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .call-btn.danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .call-btn.muted {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .call-btn:disabled {
+            background-color: #3a4558;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        .call-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .call-control-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .call-status {
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            background-color: var(--dark-hover);
+            font-size: 0.9rem;
+        }
+
+        .timer {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        /* Content Area Styles */
+        .content-tab {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .content-tab.active {
+            display: flex;
+        }
+
+        .card {
+            background-color: var(--dark-panel);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--dark-hover);
+            color: var(--text);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Form Styles */
+        .client-form {
+            background-color: var(--dark-panel);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            background-color: var(--dark-hover);
+            border: 1px solid #2a3441;
+            border-radius: var(--border-radius);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-col {
+            flex: 1;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Incoming Call Notification */
+        .incoming-call {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--dark-panel);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            text-align: center;
+            width: 400px;
+            display: none;
+        }
+
+        .incoming-call.active {
+            display: block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 118, 238, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(74, 118, 238, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 118, 238, 0); }
+        }
+
+        .incoming-call-icon {
+            font-size: 3rem;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+
+        .incoming-call-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .incoming-call-number {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .incoming-call-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* Call Simulation Button */
+        .simulate-call-btn {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .simulate-call-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Mode-specific Styles */
+        .waiting-screen {
+            text-align: center;
+            padding: 40px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .waiting-icon {
+            font-size: 5rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        .waiting-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .waiting-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .stat-card {
+            background-color: var(--dark-hover);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .stat-card-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Outgoing Mode Styles */
+        .call-request-form {
+            margin-bottom: 20px;
+        }
+
+        .softphone-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .softphone {
+            background-color: var(--dark-hover);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 350px;
+        }
+
+        .number-display {
+            background-color: var(--dark-panel);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-family: monospace;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .dialpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .dial-btn {
+            background-color: var(--dark-panel);
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            font-size: 1.2rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .dial-btn:hover {
+            background-color: #2d3849;
+        }
+
+        .dial-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Offline Mode Styles */
+        .offline-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* History Tab Styles */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .history-table th, .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #2a3441;
+        }
+
+        .history-table th {
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+
+        .history-table tr:hover {
+            background-color: var(--dark-hover);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .badge-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Processing Timer */
+        .processing-timer {
+            text-align: center;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            background-color: var(--warning);
+            color: white;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Mode Content Styles */
+        .mode-content {
+            display: none;
+        }
+
+        .mode-content.active {
+            display: block;
+        }
+
+        /* Status-Mode Interaction */
+        .status-mode-info {
+            background-color: var(--dark-hover);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .status-mode-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--accent);
+        }
+
+        .status-mode-description {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Step-by-step form */
+        .step-container {
+            display: none;
+        }
+
+        .step-container.active {
+            display: block;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px;
+        }
+
+        .step-circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: var(--dark-hover);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .step.active .step-circle {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .step-line {
+            height: 2px;
+            background-color: var(--dark-hover);
+            flex: 1;
+            margin: 0 10px;
+            align-self: center;
+        }
+
+        .step:first-child .step-line:first-child,
+        .step:last-child .step-line:last-child {
+            display: none;
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .step.active .step-label {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .step.completed .step-label {
+            color: var(--success);
+        }
+
+        /* Модальное окно переадресации */
+        .transfer-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--dark-panel);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            width: 400px;
+            display: none;
+        }
+
+        .transfer-modal.active {
+            display: block;
+        }
+
+        .transfer-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .transfer-modal-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .transfer-modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .transfer-options {
+            margin-bottom: 20px;
+        }
+
+        .transfer-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .transfer-option:hover {
+            background-color: var(--dark-hover);
+        }
+
+        .transfer-option input {
+            margin-right: 10px;
+        }
+
+        .transfer-number-input {
+            margin-top: 15px;
+        }
+
+        .transfer-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Оверлей для модальных окон */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="call-status">
+                <div id="currentStatus">Готов к работе</div>
+                <div class="timer" id="callTimer">00:00</div>
+            </div>
+            
+            <div class="call-control">
+                <button class="call-btn primary" id="answerBtn">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="call-btn danger" id="endCallBtn" disabled>
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+                
+                <div class="call-control-row">
+                    <button class="call-btn secondary" id="holdBtn" disabled>
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <button class="call-btn secondary" id="muteBtn" disabled>
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="call-btn secondary" id="speakerBtn" disabled>
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <button class="call-btn secondary" id="transferBtn" disabled>
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Panel -->
+        <div class="kpi-panel">
+            <div class="kpi-stats">
+                <div class="stat-item">
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Звонков за смену</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">4:32</div>
+                    <div class="stat-label">Среднее время</div>
+                </div>
+            </div>
+            <div class="status-controls">
+                <div class="dropdown">
+                    <button class="dropdown-btn">
+                        <span>Доступен для звонков</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="#" data-status="available">Доступен для звонков</a>
+                        <a href="#" data-status="break">Перерыв</a>
+                        <a href="#" data-status="training">Обучение</a>
+                        <a href="#" data-status="busy">Занят</a>
+                        <a href="#" data-status="offline">Оффлайн</a>
+                    </div>
+                </div>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="incoming">Входящий</button>
+                    <button class="mode-btn" data-mode="outgoing">Исходящий</button>
+                    <button class="mode-btn" data-mode="offline">Оффлайн</button>
+                </div>
+            </div>
+            <a href="login.html" onclick="localStorage.clear()" class="btn btn-secondary" style="text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </div>
+
+        <!-- Navigation Panel -->
+        <div class="nav-panel">
+            <div class="tabs">
+                <button class="tab active" data-tab="main">Главная</button>
+                <button class="tab" data-tab="history">История</button>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Main Tab -->
+            <div class="content-tab active" id="main-tab">
+                <!-- Incoming Mode Content -->
+                <div class="mode-content active" id="incoming-content">
+                    <div class="waiting-screen" id="waitingScreen">
+                        <div class="waiting-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h1 class="waiting-title">Ожидание звонка</h1>
+                        <p class="waiting-subtitle">Система готова к приему входящих вызовов</p>
+                    </div>
+                    
+                    <!-- Client Form (initially hidden) -->
+                    <div class="client-form" id="clientForm" style="display: none;">
+                        <div class="card-header">
+                            <div class="card-title">Анкета клиента (Входящий звонок)</div>
+                        </div>
+                        <form id="clientDataForm">
+                            <div class="form-row">
+                                <div class="form-col">
+                                    <div class="form-group">
+                                        <label class="form-label" for="clientLastName">Фамилия</label>
+                                        <input type="text" class="form-control" id="clientLastName">
+                                    </div>
+                                </div>
+                                <div class="form-col">
+                                    <div class="form-group">
+                                        <label class="form-label" for="clientFirstName">Имя</label>
+                                        <input type="text" class="form-control" id="clientFirstName">
+                                    </div>
+                                </div>
+                                <div class="form-col">
+                                    <div class="form-group">
+                                        <label class="form-label" for="clientMiddleName">Отчество</label>
+                                        <input type="text" class="form-control" id="clientMiddleName">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="clientPhone">Номер телефона</label>
+                                <input type="text" class="form-control" id="clientPhone" readonly>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="callStatus">Статус звонка</label>
+                                <select class="form-control" id="callStatus">
+                                    <option value="success">Успешный</option>
+                                    <option value="callback">Обратный звонок</option>
+                                    <option value="refusal">Отказ</option>
+                                    <option value="info">Информационный</option>
+                                    <option value="complaint">Жалоба</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label" for="callNotes">Заметки к звонку</label>
+                                <textarea class="form-control" id="callNotes" rows="3" placeholder="Введите заметки о разговоре..."></textarea>
+                            </div>
+                            
+                            <div class="processing-timer" id="processingTimer">
+                                Осталось времени для заполнения анкеты: <span id="timerCountdown">30</span> сек
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="cancelFormBtn">Завершить без сохранения</button>
+                                <button type="submit" class="btn btn-primary">Сохранить анкету</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Outgoing Mode Content -->
+                <div class="mode-content" id="outgoing-content">
+                    <!-- Step 1: Call Purpose Selection -->
+                    <div class="step-container active" id="step1">
+                        <div class="step-indicator">
+                            <div class="step active">
+                                <div class="step-line"></div>
+                                <div class="step-circle">1</div>
+                                <div class="step-label">Цель звонка</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step">
+                                <div class="step-line"></div>
+                                <div class="step-circle">2</div>
+                                <div class="step-label">Набор номера</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step">
+                                <div class="step-line"></div>
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Результат</div>
+                                <div class="step-line"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title">Выберите цель звонка</div>
+                            </div>
+                            <div class="call-request-form">
+                                <form id="callPurposeForm">
+                                    <div class="form-group">
+                                        <label class="form-label" for="callPurpose">Цель звонка</label>
+                                        <select class="form-control" id="callPurpose" required>
+                                            <option value="">-- Выберите цель --</option>
+                                            <option value="sale">Продажа</option>
+                                            <option value="support">Поддержка</option>
+                                            <option value="info">Информационный</option>
+                                            <option value="callback">Обратный звонок</option>
+                                            <option value="survey">Опрос</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group" id="additionalInfoGroup" style="display: none;">
+                                        <label class="form-label" for="additionalInfo">Дополнительная информация</label>
+                                        <textarea class="form-control" id="additionalInfo" rows="3" placeholder="Введите дополнительную информацию о цели звонка..."></textarea>
+                                    </div>
+                                    
+                                    <div class="form-actions">
+                                        <button type="button" class="btn btn-secondary" id="cancelCallBtn">Отмена</button>
+                                        <button type="submit" class="btn btn-primary" id="nextToStep2Btn">Далее</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Softphone -->
+                    <div class="step-container" id="step2">
+                        <div class="step-indicator">
+                            <div class="step completed">
+                                <div class="step-line"></div>
+                                <div class="step-circle"><i class="fas fa-check"></i></div>
+                                <div class="step-label">Цель звонка</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step active">
+                                <div class="step-line"></div>
+                                <div class="step-circle">2</div>
+                                <div class="step-label">Набор номера</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step">
+                                <div class="step-line"></div>
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Результат</div>
+                                <div class="step-line"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="softphone-container">
+                            <div class="softphone">
+                                <div class="card-header">
+                                    <div class="card-title">Наберите номер</div>
+                                </div>
+                                <div class="number-display" id="numberDisplay"></div>
+                                <div class="dialpad">
+                                    <button class="dial-btn" data-number="1">1</button>
+                                    <button class="dial-btn" data-number="2">2</button>
+                                    <button class="dial-btn" data-number="3">3</button>
+                                    <button class="dial-btn" data-number="4">4</button>
+                                    <button class="dial-btn" data-number="5">5</button>
+                                    <button class="dial-btn" data-number="6">6</button>
+                                    <button class="dial-btn" data-number="7">7</button>
+                                    <button class="dial-btn" data-number="8">8</button>
+                                    <button class="dial-btn" data-number="9">9</button>
+                                    <button class="dial-btn" data-number="*">*</button>
+                                    <button class="dial-btn" data-number="0">0</button>
+                                    <button class="dial-btn" data-number="#">#</button>
+                                </div>
+                                <div class="dial-controls">
+                                    <button class="btn btn-secondary" id="backToStep1Btn">Назад</button>
+                                    <button class="btn btn-success" id="dialBtn">Набрать номер</button>
+                                    <button class="btn btn-secondary" id="clearNumberBtn">Очистить</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Call Result Form -->
+                    <div class="step-container" id="step3">
+                        <div class="step-indicator">
+                            <div class="step completed">
+                                <div class="step-line"></div>
+                                <div class="step-circle"><i class="fas fa-check"></i></div>
+                                <div class="step-label">Цель звонка</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step completed">
+                                <div class="step-line"></div>
+                                <div class="step-circle"><i class="fas fa-check"></i></div>
+                                <div class="step-label">Набор номера</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step active">
+                                <div class="step-line"></div>
+                                <div class="step-circle">3</div>
+                                <div class="step-label">Результат</div>
+                                <div class="step-line"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Client Form for Outgoing Calls -->
+                        <div class="client-form">
+                            <div class="card-header">
+                                <div class="card-title">Результат исходящего звонка</div>
+                            </div>
+                            <form id="outgoingClientDataForm">
+                                <div class="form-group">
+                                    <label class="form-label">Цель звонка</label>
+                                    <div class="form-control" id="displayCallPurpose" style="background-color: var(--dark-panel);"></div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-col">
+                                        <div class="form-group">
+                                            <label class="form-label" for="outgoingClientLastName">Фамилия</label>
+                                            <input type="text" class="form-control" id="outgoingClientLastName">
+                                        </div>
+                                    </div>
+                                    <div class="form-col">
+                                        <div class="form-group">
+                                            <label class="form-label" for="outgoingClientFirstName">Имя</label>
+                                            <input type="text" class="form-control" id="outgoingClientFirstName">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="outgoingClientPhone">Номер телефона</label>
+                                    <input type="text" class="form-control" id="outgoingClientPhone" readonly>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="outgoingCallStatus">Результат звонка</label>
+                                    <select class="form-control" id="outgoingCallStatus">
+                                        <option value="success">Успешный</option>
+                                        <option value="noanswer">Не дозвонился</option>
+                                        <option value="busy">Занято</option>
+                                        <option value="refusal">Отказ</option>
+                                        <option value="callback">Перезвонить позже</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" for="outgoingCallNotes">Заметки к звонку</label>
+                                    <textarea class="form-control" id="outgoingCallNotes" rows="3" placeholder="Введите заметки о разговоре..."></textarea>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-secondary" id="backToStep2BtnFromResult">Назад</button>
+                                    <button type="submit" class="btn btn-primary">Сохранить результат</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offline Mode Content -->
+                <div class="mode-content" id="offline-content">
+                    <div class="offline-stats">
+                        <div class="stat-card">
+                            <div class="stat-card-value">24</div>
+                            <div class="stat-card-label">Звонков за смену</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">4:32</div>
+                            <div class="stat-card-label">Среднее время</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">18</div>
+                            <div class="stat-card-label">Успешных звонков</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-value">92%</div>
+                            <div class="stat-card-label">Эффективность</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div class="content-tab" id="history-tab">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">История звонков</div>
+                    </div>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Дата</th>
+                                <th>Время</th>
+                                <th>Клиент</th>
+                                <th>Номер</th>
+                                <th>Длительность</th>
+                                <th>Тип</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>15.05.2023</td>
+                                <td>10:25</td>
+                                <td>Иван Иванов</td>
+                                <td>+7 (123) 456-78-90</td>
+                                <td>4:32</td>
+                                <td>Входящий</td>
+                                <td><span class="badge badge-success">Успешно</span></td>
+                            </tr>
+                            <tr>
+                                <td>15.05.2023</td>
+                                <td>09:45</td>
+                                <td>Ольга Семенова</td>
+                                <td>+7 (987) 654-32-10</td>
+                                <td>2:15</td>
+                                <td>Входящий</td>
+                                <td><span class="badge badge-success">Успешно</span></td>
+                            </tr>
+                            <tr>
+                                <td>15.05.2023</td>
+                                <td>09:10</td>
+                                <td>Андрей Ковалев</td>
+                                <td>+7 (555) 123-45-67</td>
+                                <td>6:05</td>
+                                <td>Исходящий</td>
+                                <td><span class="badge badge-warning">Прерван</span></td>
+                            </tr>
+                            <tr>
+                                <td>14.05.2023</td>
+                                <td>16:20</td>
+                                <td>Елена Новикова</td>
+                                <td>+7 (444) 789-01-23</td>
+                                <td>3:20</td>
+                                <td>Входящий</td>
+                                <td><span class="badge badge-success">Успешно</span></td>
+                            </tr>
+                            <tr>
+                                <td>14.05.2023</td>
+                                <td>14:15</td>
+                                <td>Петр Сидоров</td>
+                                <td>+7 (777) 888-99-00</td>
+                                <td>0:00</td>
+                                <td>Исходящий</td>
+                                <td><span class="badge badge-danger">Не дозвонился</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно переадресации -->
+    <div class="modal-overlay" id="transferOverlay"></div>
+    <div class="transfer-modal" id="transferModal">
+        <div class="transfer-modal-header">
+            <div class="transfer-modal-title">Переадресация вызова</div>
+            <button class="transfer-modal-close" id="closeTransferModal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="transfer-options">
+            <div class="transfer-option">
+                <input type="radio" id="transferOperator" name="transferType" value="operator" checked>
+                <label for="transferOperator">Другому оператору</label>
+            </div>
+            <div class="transfer-option">
+                <input type="radio" id="transferExternal" name="transferType" value="external">
+                <label for="transferExternal">Внешнему номеру</label>
+            </div>
+            <div class="transfer-option">
+                <input type="radio" id="transferGroup" name="transferType" value="group">
+                <label for="transferGroup">Группе операторов</label>
+            </div>
+        </div>
+        
+        <div class="transfer-number-input">
+            <div class="form-group">
+                <label class="form-label" for="transferNumber">Номер для переадресации</label>
+                <input type="text" class="form-control" id="transferNumber" placeholder="Введите номер или имя оператора">
+            </div>
+        </div>
+        
+        <div class="transfer-actions">
+            <button class="btn btn-secondary" id="cancelTransferBtn">Отмена</button>
+            <button class="btn btn-primary" id="confirmTransferBtn">Переадресовать</button>
+        </div>
+    </div>
+
+    <!-- Incoming Call Notification -->
+    <div class="incoming-call" id="incomingCall">
+        <div class="incoming-call-icon">
+            <i class="fas fa-phone-volume"></i>
+        </div>
+        <div class="incoming-call-title">Входящий звонок</div>
+        <div class="incoming-call-number" id="incomingCallNumber">+7 (XXX) XXX-XX-XX</div>
+        <div class="incoming-call-actions">
+            <button class="call-btn danger" id="declineCallBtn">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+            <button class="call-btn primary" id="acceptCallBtn">
+                <i class="fas fa-phone"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Current mode tracking
+        let currentMode = 'incoming';
+        let currentStatus = 'available';
+        let callActive = false;
+        let timerInterval;
+        let seconds = 0;
+        let processingTimer;
+        let processingSeconds = 30;
+        let dialedNumber = '';
+        let currentCallPurpose = '';
+
+        // Новые состояния для управления звонком
+        let isOnHold = false;
+        let isMuted = false;
+        let isSpeakerMuted = false;
+
+        // Tab switching functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Hide all content tabs
+                document.querySelectorAll('.content-tab').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show corresponding content tab
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        // Mode toggle functionality
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (callActive) {
+                    alert('Завершите текущий звонок перед сменой режима');
+                    return;
+                }
+                
+                // Remove active class from all mode buttons
+                document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                btn.classList.add('active');
+                
+                const mode = btn.getAttribute('data-mode');
+                currentMode = mode;
+                
+                // Update status if needed
+                if (mode === 'offline') {
+                    currentStatus = 'offline';
+                    updateStatusDropdown('offline');
+                } else if (currentStatus === 'offline') {
+                    currentStatus = 'available';
+                    updateStatusDropdown('available');
+                }
+                
+                updateInterfaceForMode(mode);
+                updateModeContent(mode);
+                
+                // Reset outgoing call steps when switching to outgoing mode
+                if (mode === 'outgoing') {
+                    resetOutgoingCallSteps();
+                }
+            });
+        });
+
+        function updateInterfaceForMode(mode) {
+            const answerBtn = document.getElementById('answerBtn');
+            const endCallBtn = document.getElementById('endCallBtn');
+            const holdBtn = document.getElementById('holdBtn');
+            const muteBtn = document.getElementById('muteBtn');
+            const speakerBtn = document.getElementById('speakerBtn');
+            const transferBtn = document.getElementById('transferBtn');
+            
+            if (mode === 'incoming') {
+                answerBtn.disabled = currentStatus !== 'available' && currentStatus !== 'busy';
+                endCallBtn.disabled = true;
+                holdBtn.disabled = true;
+                muteBtn.disabled = true;
+                speakerBtn.disabled = true;
+                transferBtn.disabled = true;
+                document.getElementById('currentStatus').textContent = getStatusText(currentStatus);
+            } else if (mode === 'outgoing') {
+                answerBtn.disabled = true;
+                endCallBtn.disabled = true;
+                holdBtn.disabled = true;
+                muteBtn.disabled = true;
+                speakerBtn.disabled = true;
+                transferBtn.disabled = true;
+                document.getElementById('currentStatus').textContent = getStatusText(currentStatus);
+            } else if (mode === 'offline') {
+                answerBtn.disabled = true;
+                endCallBtn.disabled = true;
+                holdBtn.disabled = true;
+                muteBtn.disabled = true;
+                speakerBtn.disabled = true;
+                transferBtn.disabled = true;
+                document.getElementById('currentStatus').textContent = getStatusText(currentStatus);
+            }
+        }
+
+        function updateModeContent(mode) {
+            // Hide all mode contents
+            document.querySelectorAll('.mode-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show current mode content
+            document.getElementById(`${mode}-content`).classList.add('active');
+            
+            // Reset any active call interfaces
+            if (!callActive) {
+                resetCallInterface();
+            }
+        }
+
+        // Status dropdown functionality
+        document.querySelectorAll('.dropdown-content a').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const status = item.getAttribute('data-status');
+                currentStatus = status;
+                
+                // Update status dropdown
+                updateStatusDropdown(status);
+                
+                // Update mode if needed
+                if (status === 'offline') {
+                    currentMode = 'offline';
+                    updateModeToggle('offline');
+                    updateModeContent('offline');
+                } else if (currentMode === 'offline') {
+                    currentMode = 'incoming';
+                    updateModeToggle('incoming');
+                    updateModeContent('incoming');
+                }
+                
+                // Update interface
+                updateInterfaceForMode(currentMode);
+            });
+        });
+
+        function updateStatusDropdown(status) {
+            const dropdownBtn = document.querySelector('.dropdown-btn span');
+            dropdownBtn.textContent = getStatusText(status);
+            
+            // Update status in call status panel
+            document.getElementById('currentStatus').textContent = getStatusText(status);
+        }
+
+        function updateModeToggle(mode) {
+            // Remove active class from all mode buttons
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            // Add active class to current mode button
+            document.querySelector(`.mode-btn[data-mode="${mode}"]`).classList.add('active');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'available': 'Доступен для звонков',
+                'break': 'Перерыв',
+                'training': 'Обучение',
+                'busy': 'Занят',
+                'offline': 'Оффлайн'
+            };
+            return statusMap[status] || 'Готов к работе';
+        }
+
+        // Answer button now simulates incoming call
+        document.getElementById('answerBtn').addEventListener('click', () => {
+            if (currentMode !== 'incoming' || currentStatus !== 'available') {
+                alert('Для приема звонков переключитесь в режим "Входящие" со статусом "Доступен"');
+                return;
+            }
+            
+            // Generate random phone number
+            const phoneNumber = generatePhoneNumber();
+            
+            // Set incoming call number
+            document.getElementById('incomingCallNumber').textContent = phoneNumber;
+            
+            // Show incoming call notification
+            document.getElementById('incomingCall').classList.add('active');
+        });
+
+        document.getElementById('declineCallBtn').addEventListener('click', () => {
+            // Hide incoming call notification
+            document.getElementById('incomingCall').classList.remove('active');
+        });
+
+        document.getElementById('acceptCallBtn').addEventListener('click', () => {
+            // Hide incoming call notification
+            document.getElementById('incomingCall').classList.remove('active');
+            
+            // Update status to busy
+            currentStatus = 'busy';
+            updateStatusDropdown('busy');
+            
+            // Hide waiting screen and show client form
+            document.getElementById('waitingScreen').style.display = 'none';
+            document.getElementById('clientForm').style.display = 'block';
+            
+            // Fill client form with phone number
+            const phoneNumber = document.getElementById('incomingCallNumber').textContent;
+            document.getElementById('clientPhone').value = phoneNumber;
+            
+            // Update interface for active call
+            updateInterfaceForActiveCall();
+            
+            callActive = true;
+            
+            // Start timer
+            startTimer();
+        });
+
+        // Функция для переключения удержания
+        document.getElementById('holdBtn').addEventListener('click', function() {
+            if (!callActive) return;
+            
+            isOnHold = !isOnHold;
+            const holdIcon = this.querySelector('i');
+            
+            if (isOnHold) {
+                holdIcon.className = 'fas fa-play';
+                this.classList.add('primary');
+                this.classList.remove('secondary');
+                document.getElementById('currentStatus').textContent = 'Звонок на удержании';
+                // Здесь будет вызов API для удержания звонка
+                console.log('Звонок поставлен на удержание');
+            } else {
+                holdIcon.className = 'fas fa-pause';
+                this.classList.remove('primary');
+                this.classList.add('secondary');
+                document.getElementById('currentStatus').textContent = 'Разговор активен';
+                // Здесь будет вызов API для снятия с удержания
+                console.log('Звонок снят с удержания');
+            }
+        });
+
+        // Функция для отключения микрофона
+        document.getElementById('muteBtn').addEventListener('click', function() {
+            if (!callActive) return;
+            
+            isMuted = !isMuted;
+            const muteIcon = this.querySelector('i');
+            
+            if (isMuted) {
+                muteIcon.className = 'fas fa-microphone-slash';
+                this.classList.add('muted');
+                // Здесь будет вызов API для отключения микрофона
+                console.log('Микрофон отключен');
+            } else {
+                muteIcon.className = 'fas fa-microphone';
+                this.classList.remove('muted');
+                // Здесь будет вызов API для включения микрофона
+                console.log('Микрофон включен');
+            }
+        });
+
+        // Функция для отключения динамика
+        document.getElementById('speakerBtn').addEventListener('click', function() {
+            if (!callActive) return;
+            
+            isSpeakerMuted = !isSpeakerMuted;
+            const speakerIcon = this.querySelector('i');
+            
+            if (isSpeakerMuted) {
+                speakerIcon.className = 'fas fa-volume-mute';
+                this.classList.add('muted');
+                // Здесь будет вызов API для отключения динамика
+                console.log('Динамик отключен');
+            } else {
+                speakerIcon.className = 'fas fa-volume-up';
+                this.classList.remove('muted');
+                // Здесь будет вызов API для включения динамика
+                console.log('Динамик включен');
+            }
+        });
+
+        // Функции для работы с модальным окном переадресации
+        document.getElementById('transferBtn').addEventListener('click', function() {
+            if (!callActive) return;
+            
+            // Показываем модальное окно переадресации
+            document.getElementById('transferModal').classList.add('active');
+            document.getElementById('transferOverlay').classList.add('active');
+        });
+
+        document.getElementById('closeTransferModal').addEventListener('click', closeTransferModal);
+        document.getElementById('cancelTransferBtn').addEventListener('click', closeTransferModal);
+        document.getElementById('transferOverlay').addEventListener('click', closeTransferModal);
+
+        function closeTransferModal() {
+            document.getElementById('transferModal').classList.remove('active');
+            document.getElementById('transferOverlay').classList.remove('active');
+        }
+
+        document.getElementById('confirmTransferBtn').addEventListener('click', function() {
+            const transferType = document.querySelector('input[name="transferType"]:checked').value;
+            const transferNumber = document.getElementById('transferNumber').value;
+            
+            if (!transferNumber.trim()) {
+                alert('Введите номер для переадресации');
+                return;
+            }
+            
+            // Здесь будет вызов API Ростелекома для переадресации
+            // Пример вызова API для переадресации через динамическую маршрутизацию
+            console.log('Переадресация вызова:', {
+                type: transferType,
+                number: transferNumber,
+                session_id: 'текущий_session_id' // В реальном приложении нужно получить из контекста
+            });
+            
+            // Закрываем модальное окно
+            closeTransferModal();
+            
+            // Показываем сообщение об успешной переадресации
+            alert(`Вызов переадресован на: ${transferNumber}`);
+            
+            // Завершаем текущий звонок после переадресации
+            if (callActive) {
+                endCall();
+            }
+        });
+
+        // End call functionality
+        document.getElementById('endCallBtn').addEventListener('click', () => {
+            endCall();
+        });
+
+        function endCall() {
+            // Show processing timer
+            document.getElementById('processingTimer').style.display = 'block';
+            
+            // Start processing timer
+            startProcessingTimer();
+            
+            // Disable end call button to prevent multiple clicks
+            document.getElementById('endCallBtn').disabled = true;
+        }
+
+        // Outgoing call step functionality
+        document.getElementById('callPurposeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const callPurpose = document.getElementById('callPurpose').value;
+            if (!callPurpose) {
+                alert('Пожалуйста, выберите цель звонка');
+                return;
+            }
+            
+            // Save call purpose
+            currentCallPurpose = callPurpose;
+            
+            // Move to step 2
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        });
+
+        // Show additional info field for specific purposes
+        document.getElementById('callPurpose').addEventListener('change', function() {
+            const additionalInfoGroup = document.getElementById('additionalInfoGroup');
+            if (this.value === 'survey' || this.value === 'info') {
+                additionalInfoGroup.style.display = 'block';
+            } else {
+                additionalInfoGroup.style.display = 'none';
+            }
+        });
+
+        // Back to step 1 from step 2
+        document.getElementById('backToStep1Btn').addEventListener('click', () => {
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+        });
+
+        // Dialpad functionality
+        const numberDisplay = document.getElementById('numberDisplay');
+        
+        document.querySelectorAll('.dial-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const number = btn.getAttribute('data-number');
+                dialedNumber += number;
+                numberDisplay.textContent = dialedNumber;
+            });
+        });
+
+        document.getElementById('clearNumberBtn').addEventListener('click', () => {
+            dialedNumber = '';
+            numberDisplay.textContent = '';
+        });
+
+        document.getElementById('dialBtn').addEventListener('click', () => {
+            if (currentStatus !== 'available') {
+                alert('Для совершения звонков необходимо иметь статус "Доступен"');
+                return;
+            }
+            
+            if (dialedNumber.length === 0) {
+                alert('Введите номер для звонка');
+                return;
+            }
+            
+            // Update status to busy
+            currentStatus = 'busy';
+            updateStatusDropdown('busy');
+            
+            // Move to step 3
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            
+            // Fill call purpose and phone number in the result form
+            document.getElementById('displayCallPurpose').textContent = document.getElementById('callPurpose').options[document.getElementById('callPurpose').selectedIndex].text;
+            document.getElementById('outgoingClientPhone').value = dialedNumber;
+            
+            // Update interface for active call
+            document.getElementById('currentStatus').textContent = 'Исходящий звонок';
+            document.getElementById('endCallBtn').disabled = false;
+            
+            callActive = true;
+            
+            // Start timer
+            startTimer();
+        });
+
+        // Back to step 2 from step 3
+        document.getElementById('backToStep2BtnFromResult').addEventListener('click', () => {
+            document.getElementById('step3').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            
+            // Return to available status
+            currentStatus = 'available';
+            updateStatusDropdown('available');
+            
+            callActive = false;
+            resetTimer();
+        });
+
+        // Cancel call creation
+        document.getElementById('cancelCallBtn').addEventListener('click', () => {
+            resetOutgoingCallSteps();
+        });
+
+        function resetOutgoingCallSteps() {
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.remove('active');
+            
+            // Reset forms
+            document.getElementById('callPurposeForm').reset();
+            document.getElementById('outgoingClientDataForm').reset();
+            
+            // Clear dialed number
+            dialedNumber = '';
+            numberDisplay.textContent = '';
+            
+            // Hide additional info
+            document.getElementById('additionalInfoGroup').style.display = 'none';
+        }
+
+        // Client form functionality
+        document.getElementById('clientDataForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveClientForm('incoming');
+        });
+
+        document.getElementById('outgoingClientDataForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            saveClientForm('outgoing');
+        });
+
+        function saveClientForm(mode) {
+            // Get form data based on mode
+            let phone, status, notes;
+            
+            if (mode === 'incoming') {
+                phone = document.getElementById('clientPhone').value;
+                status = document.getElementById('callStatus').value;
+                notes = document.getElementById('callNotes').value;
+            } else {
+                phone = document.getElementById('outgoingClientPhone').value;
+                status = document.getElementById('outgoingCallStatus').value;
+                notes = document.getElementById('outgoingCallNotes').value;
+                
+                // Also get call purpose for outgoing calls
+                const callPurpose = currentCallPurpose;
+                console.log('Цель звонка:', callPurpose);
+            }
+            
+            // In a real application, you would send this data to a server
+            console.log('Данные анкеты:', {
+                phone,
+                status,
+                notes,
+                mode
+            });
+            
+            // Show success message
+            alert('Анкета клиента успешно сохранена!');
+            
+            // Reset form and UI
+            resetCallInterface();
+            
+            // Return to available status
+            currentStatus = 'available';
+            updateStatusDropdown('available');
+            
+            // Reset outgoing call steps
+            if (mode === 'outgoing') {
+                resetOutgoingCallSteps();
+            }
+        }
+
+        document.getElementById('cancelFormBtn').addEventListener('click', () => {
+            resetCallInterface();
+            
+            // Return to available status
+            currentStatus = 'available';
+            updateStatusDropdown('available');
+        });
+
+        function resetCallInterface() {
+            // Hide forms and show waiting screen (for incoming)
+            document.getElementById('clientForm').style.display = 'none';
+            document.getElementById('waitingScreen').style.display = 'flex';
+            
+            // Reset forms
+            document.getElementById('clientDataForm').reset();
+            
+            // Hide processing timer
+            document.getElementById('processingTimer').style.display = 'none';
+            
+            // Reset call status
+            document.getElementById('currentStatus').textContent = getStatusText(currentStatus);
+            document.getElementById('answerBtn').disabled = currentStatus !== 'available' && currentStatus !== 'busy';
+            document.getElementById('endCallBtn').disabled = true;
+            document.getElementById('holdBtn').disabled = true;
+            document.getElementById('muteBtn').disabled = true;
+            document.getElementById('speakerBtn').disabled = true;
+            document.getElementById('transferBtn').disabled = true;
+            
+            // Сбрасываем состояния кнопок управления
+            isOnHold = false;
+            isMuted = false;
+            isSpeakerMuted = false;
+            
+            const holdBtn = document.getElementById('holdBtn');
+            holdBtn.querySelector('i').className = 'fas fa-pause';
+            holdBtn.classList.remove('primary');
+            holdBtn.classList.add('secondary');
+            
+            const muteBtn = document.getElementById('muteBtn');
+            muteBtn.querySelector('i').className = 'fas fa-microphone';
+            muteBtn.classList.remove('muted');
+            
+            const speakerBtn = document.getElementById('speakerBtn');
+            speakerBtn.querySelector('i').className = 'fas fa-volume-up';
+            speakerBtn.classList.remove('muted');
+            
+            callActive = false;
+            
+            // Reset timer
+            resetTimer();
+            
+            // Clear processing timer
+            clearInterval(processingTimer);
+        }
+
+        function updateInterfaceForActiveCall() {
+            document.getElementById('currentStatus').textContent = 'Разговор активен';
+            document.getElementById('answerBtn').disabled = true;
+            document.getElementById('endCallBtn').disabled = false;
+            document.getElementById('holdBtn').disabled = false;
+            document.getElementById('muteBtn').disabled = false;
+            document.getElementById('speakerBtn').disabled = false;
+            document.getElementById('transferBtn').disabled = false;
+            
+            // Сбрасываем состояния кнопок при новом звонке
+            isOnHold = false;
+            isMuted = false;
+            isSpeakerMuted = false;
+            
+            const holdBtn = document.getElementById('holdBtn');
+            holdBtn.querySelector('i').className = 'fas fa-pause';
+            holdBtn.classList.remove('primary');
+            holdBtn.classList.add('secondary');
+            
+            const muteBtn = document.getElementById('muteBtn');
+            muteBtn.querySelector('i').className = 'fas fa-microphone';
+            muteBtn.classList.remove('muted');
+            
+            const speakerBtn = document.getElementById('speakerBtn');
+            speakerBtn.querySelector('i').className = 'fas fa-volume-up';
+            speakerBtn.classList.remove('muted');
+        }
+
+        // Timer functionality
+        function startTimer() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            document.getElementById('callTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        // Processing timer functionality
+        function startProcessingTimer() {
+            clearInterval(processingTimer);
+            processingSeconds = 30;
+            updateProcessingTimerDisplay();
+            processingTimer = setInterval(() => {
+                processingSeconds--;
+                updateProcessingTimerDisplay();
+                
+                if (processingSeconds <= 0) {
+                    clearInterval(processingTimer);
+                    // Auto-submit form without status
+                    autoSubmitForm();
+                }
+            }, 1000);
+        }
+
+        function updateProcessingTimerDisplay() {
+            document.getElementById('timerCountdown').textContent = processingSeconds;
+        }
+
+        function autoSubmitForm() {
+            // Set status to "noanswer" based on current mode
+            if (currentMode === 'incoming') {
+                document.getElementById('callStatus').value = 'noanswer';
+                document.getElementById('clientDataForm').dispatchEvent(new Event('submit'));
+            } else {
+                document.getElementById('outgoingCallStatus').value = 'noanswer';
+                document.getElementById('outgoingClientDataForm').dispatchEvent(new Event('submit'));
+            }
+        }
+
+        function generatePhoneNumber() {
+            const code = ['495', '499', '812', '815', '383', '843', '863', '865'];
+            const randomCode = code[Math.floor(Math.random() * code.length)];
+            const number = Math.floor(1000000 + Math.random() * 9000000);
+            return `+7 (${randomCode}) ${number.toString().substring(0, 3)}-${number.toString().substring(3, 5)}-${number.toString().substring(5, 7)}`;
+        }
+
+        // Initialize interface
+        updateInterfaceForMode('incoming');
+        updateModeContent('incoming');
+    </script>
+</body>
+</html>
